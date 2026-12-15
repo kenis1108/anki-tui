@@ -1,124 +1,124 @@
 # anki-tui
 
-Terminal Anki client written in Rust (ratatui) and backed by Anki's official scheduler.
+用 Rust（ratatui）写的终端 Anki 客户端，底层直接用 Anki 官方调度器。
 
-## Features
+中文 | [English](README.en.md)
 
-- **Deck hierarchy and daily counts** from Anki's official `deck_due_tree()`
-- **Study session** with Anki's exact queue, answer states, intervals, and revlog
-- **Add / edit / delete** notes without flattening multi-field note types
-- **Browse & search** cards; suspend / unsuspend
-- **Deck options** — new cards/day & review cards/day
-- **Stats** — collection overview and review activity
-- **AnkiWeb collection and media sync** through Anki's official backend
-- The shadow `collection.anki2` is authoritative in synced mode
-- Study media: **audio via mpv**, **images via Kitty graphics protocol**
+## 特点
 
-## Dependencies
+- **牌组层级与每日数量**，直接取官方 `deck_due_tree()`
+- **学习会话**用 Anki 原本的队列、选项、间隔和 revlog
+- **新增 / 编辑 / 删除** 笔记，多字段笔记类型不会被压扁
+- **浏览与搜索**卡片，可挂起 / 取消挂起
+- **牌组选项** —— 每日新卡数、每日复习数
+- **统计** —— 整体概览与复习活动
+- **AnkiWeb 同步**（集合与媒体）走官方后端
+- 同步模式下，影子 `collection.anki2` 是唯一权威数据源
+- 学习时看媒体：**音频用 mpv**，**图片用 Kitty graphics 协议**
 
-`cargo run` only installs Rust crates. System tools below must be installed separately.
+## 依赖
 
-### Build
+`cargo run` 只装 Rust crate，下面这些系统工具得自己装。
 
-- Rust toolchain (`cargo`)
+### 构建
 
-### Runtime (required)
+- Rust 工具链（`cargo`）
 
-**Python 3 + [`anki`](https://pypi.org/project/anki/)** — official collection, scheduler, and AnkiWeb sync. Login / F2–F5 fail with `No module named 'anki'` if this is missing.
+### 运行时（必需）
 
-Homebrew Python is PEP 668–managed, so `pip install --user` often fails after a Python upgrade. Use a project venv instead:
+**Python 3 + [`anki`](https://pypi.org/project/anki/)** —— 提供官方集合、调度器和 AnkiWeb 同步。缺了它，登录与 F2–F5 会报 `No module named 'anki'`。
+
+Homebrew 的 Python 受 PEP 668 管理，升级后 `pip install --user` 经常失败。改用项目内 venv：
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -U pip anki
 
-# verify (anki-tui prefers ./.venv/bin/python3 automatically)
+# 验证（anki-tui 会自动优先使用 ./.venv/bin/python3）
 .venv/bin/python -c 'from anki.collection import Collection'
 ```
 
-Optional override: `ANKI_TUI_PYTHON=/path/to/python`.
+也可以手动指定：`ANKI_TUI_PYTHON=/path/to/python`。
 
-Keep the package version roughly aligned with Anki Desktop. Re-create the venv after Homebrew bumps the default Python.
+`anki` 包版本尽量跟 Anki Desktop 对齐；Homebrew 升级默认 Python 后，venv 要重建。
 
-### Runtime (media / optional)
+### 运行时（媒体，可选）
 
-| Tool | Used for | Notes |
-|------|----------|--------|
-| **[mpv](https://mpv.io/)** | Audio playback (`[sound:…]`) | Required to hear card audio. Install e.g. `brew install mpv` |
-| **Nerd Font** (e.g. JetBrainsMono NF) | Play icon `󰐊` on cards with audio | Optional; without it the glyph may look like a box |
-| **[yazi](https://yazi-rs.github.io/)** | Pick images in Add/Edit (`Ctrl+o` / `Alt+o`) | Optional. Without it, insert image shows an error. |
-| **[Kitty](https://sw.kovidgoyal.net/kitty/)** (or a Kitty-protocol terminal) | Inline images (`<img src="…">`) | Requires [Kitty graphics protocol](https://sw.kovidgoyal.net/kitty/graphics-protocol/). WezTerm also works. Plain terminals show `[img]` placeholders only. |
+| 工具 | 用途 | 说明 |
+|------|----------|------|
+| **[mpv](https://mpv.io/)** | 播放音频（`[sound:…]`） | 想听卡片音频就得装，例如 `brew install mpv` |
+| **Nerd Font**（如 JetBrainsMono NF） | 有音频的卡片上那个 `󰐊` 图标 | 可选；没有的话会显示成方块 |
+| **[yazi](https://yazi-rs.github.io/)** | 新增 / 编辑时选图片（`Ctrl+o` / `Alt+o`） | 可选；没装则插入图片会报错 |
+| **[Kitty](https://sw.kovidgoyal.net/kitty/)**（或支持 Kitty 协议的终端） | 内联图片（`<img src="…">`） | 需要 [Kitty graphics protocol](https://sw.kovidgoyal.net/kitty/graphics-protocol/)，WezTerm 也可以。普通终端只能看到 `[img]` 占位符 |
 
-Without mpv, study still works but audio is skipped. Without Kitty protocol, images show as `[img]` placeholders only.
+没有 mpv 也能学习，只是音频被跳过；没有 Kitty 协议，图片只显示为 `[img]`。
 
-## Run
+## 运行
 
 ```bash
-python3 -m venv .venv                 # once
-.venv/bin/pip install anki            # once per venv / Python bump
+python3 -m venv .venv                 # 一次
+.venv/bin/pip install anki            # 每个 venv / 每次 Python 升级
 cargo run --release
 ```
 
-Prefer running inside **Kitty** (or WezTerm) so images render.
+建议在 **Kitty**（或 WezTerm）里跑，图片才能渲染。
 
-Data dir (all platforms): `~/.local/share/anki-tui/`  
-(or `$XDG_DATA_HOME/anki-tui` if set)
+数据目录（全平台）：`~/.local/share/anki-tui/`（设了 `$XDG_DATA_HOME` 则为 `$XDG_DATA_HOME/anki-tui`）
 
-- `anki/collection.anki2` — authoritative collection in official mode
-- `anki/collection.media/` — media files
-- `anki/collection.media.db2` — official media index
-- `collection.db` — standalone `rs-fsrs` fallback, used only before official mode is initialized
+- `anki/collection.anki2` —— 官方模式下的权威集合
+- `anki/collection.media/` —— 媒体文件
+- `anki/collection.media.db2` —— 官方媒体索引
+- `collection.db` —— 独立 `rs-fsrs` 退回方案，仅在官方模式初始化前使用
 
-Once official mode is initialized, the app refuses to fall back to `collection.db` if the Python `anki` package is missing. Showing or modifying a different collection would silently diverge from Desktop.
+官方模式一旦初始化，如果 Python 的 `anki` 包缺失，程序会拒绝退回 `collection.db`。展示或修改另一份集合，等于静默偏离 Desktop 的数据。
 
-## Keys
+## 快捷键
 
-Press `?` inside the app for the full help screen.
+应用内按 `?` 看完整帮助。
 
-| Screen | Keys |
+| 界面 | 按键 |
 |--------|------|
-| Decks | `Enter` study · `a` add · `b` browse · `y` sync · `s` stats · `o` options · `n`/`r`/`d` deck CRUD · `q` quit |
-| Study | `Space` show · `1`–`4` rate · `m` replay audio · `Esc` back |
-| Add/Edit | `Tab` fields · Edit: `Enter` newline · `Ctrl+o`/`Alt+o` image (yazi) · `Ctrl+s` save · `Shift+D` delete · Add: `Enter` save · `Esc` cancel |
-| Browse | `/` search · `Enter` edit · `s` suspend |
+| 牌组列表 | `Enter` 学习 · `a` 新增 · `b` 浏览 · `y` 同步 · `s` 统计 · `o` 选项 · `n`/`r`/`d` 牌组增删改 · `q` 退出 |
+| 学习 | `Space` 显示答案 · `1`–`4` 评分 · `m` 重听音频 · `Esc` 返回 |
+| 新增/编辑 | `Tab` 切字段 · 编辑时 `Enter` 换行 · `Ctrl+o`/`Alt+o` 插图（yazi） · `Ctrl+s` 保存 · `Shift+D` 删除 · 新增时 `Enter` 保存 · `Esc` 取消 |
+| 浏览 | `/` 搜索 · `Enter` 编辑 · `s` 挂起 |
 
-## AnkiWeb sync
+## AnkiWeb 同步
 
-Press `y` on the deck browser.
+在牌组浏览界面按 `y`。
 
-| Key | Action |
-|-----|--------|
-| F1 | Official Anki sync login, then sync an initialized collection |
-| **F5** | **Normal bidirectional sync** (collection + media) |
-| **F6** | Media only |
-| F2 | Full download — replace the local collection, then sync media |
-| F3 | Full upload — replace the AnkiWeb collection, then sync media |
-| F4 | Logout |
+| 按键 | 动作 |
+|-----|------|
+| F1 | 官方 Anki 同步登录，然后同步已初始化的集合 |
+| **F5** | **常规双向同步**（集合 + 媒体） |
+| **F6** | 仅媒体 |
+| F2 | 完整下载 —— 替换本地集合，然后同步媒体 |
+| F3 | 完整上传 —— 替换 AnkiWeb 集合，然后同步媒体 |
+| F4 | 退出登录 |
 
-Anki currently provides username/password sync authentication, not a browser/OAuth handoff. The password is sent to the official login endpoint; only the returned host key is stored locally.
+Anki 目前只提供账号 / 密码的同步认证，没有浏览器 OAuth 接管。密码发给官方登录端点，本地只保存返回的 host key。
 
-### Safe migration from an older anki-tui
+### 从旧版 anki-tui 安全迁移
 
-Older builds could flatten every synced note to two fields. Do **not** press F3 with an old shadow collection.
+旧版本会把同步过的笔记压成两个字段。**不要**带着旧的影子集合按 F3。
 
-1. Open Anki Desktop and confirm its notes and templates are still correct.
-2. In Anki Desktop, force a one-way **upload to AnkiWeb** so the known-good Desktop collection becomes authoritative.
-3. Start this build, press `y`, then use `F1` to sign in.
-4. Press `F2` to replace the old TUI shadow with a fresh official download.
+1. 先打开 Anki Desktop，确认笔记和模板都还正常。
+2. 在 Desktop 里做一次单向 **上传到 AnkiWeb**，让确认无误的 Desktop 集合成为权威。
+3. 启动这个版本，按 `y`，再用 `F1` 登录。
+4. 按 `F2`，用一份干净的官方下载替掉旧的 TUI 影子集合。
 
-Only a successfully opened full download creates `anki/.official-backend-v1`. Until that marker exists, automatic sync and F3 are blocked.
-When an unmarked legacy shadow is found, the app still opens on the Decks screen, but blocks data operations until you press `y` and complete a fresh F2 download. This prevents the unrelated fallback collection from being modified by mistake.
+只有成功打开的完整下载才会创建 `anki/.official-backend-v1` 标记。标记不存在时，自动同步和 F3 都会被封。检测到无标记的旧影子集合时，应用仍能进到牌组界面，但会封住数据操作，直到按 `y` 完成一次 F2 下载——避免误改那份无关的退回集合。
 
-### How it works
+### 工作原理
 
-- A shadow `collection.anki2` is stored under the app data dir (`…/anki-tui/anki/`) and opened directly by Anki's official backend.
-- Deck operations, browsing, note edits, scheduling, and review history all modify that same collection; there is no lossy import/export step.
-- When signed in, an initialized official collection syncs automatically at startup and before a normal exit. Exit sync displays live collection/media progress and closes the TUI when complete.
-- **F5** calls the same normal collection sync API as Anki Desktop, followed by official media sync.
-- Sync actions run in the background so progress and failures remain visible in the TUI.
-- If Anki requests a one-way sync, F5 asks you to choose F2/F3 instead of guessing a direction.
-- Media files: `…/anki-tui/anki/collection.media/` with `collection.media.db2`.
+- 应用数据目录下（`…/anki-tui/anki/`）存一份影子 `collection.anki2`，由 Anki 官方后端直接打开。
+- 牌组操作、浏览、笔记编辑、调度、复习历史都改这份集合，中间没有有损导入导出。
+- 登录后，已初始化的官方集合会在启动时和正常退出前自动同步。退出时的同步会实时显示集合 / 媒体进度，完成后关闭 TUI。
+- **F5** 调的是与 Anki Desktop 相同的常规集合同步 API，后面接官方媒体同步。
+- 同步动作在后台跑，进度和失败原因仍能看到。
+- 如果 Anki 要求单向同步，F5 会提示改选 F2/F3，而不是自己猜方向。
+- 媒体文件在 `…/anki-tui/anki/collection.media/`，索引是同目录的 `collection.media.db2`。
 
-### Display limits
+### 显示上限
 
-Scheduling, stored data, and expanded card templates use the official backend. The study view preserves template order, true-color text/backgrounds, alignment, bold/italic/underline/strike styling, separators, multiple images, and grouped audio buttons. A terminal still cannot reproduce browser-only details such as exact fonts and pixel sizes, rounded corners, CSS animations, MathJax, or arbitrary card JavaScript.
+调度、存储和展开后的卡片模板全走官方后端。学习界面会保留模板顺序、真彩色文本 / 背景、对齐、粗体 / 斜体 / 下划线 / 删除线、分隔线、多图、成组音频按钮。但终端终究做不了只属于浏览器的细节：精确字体与像素尺寸、圆角、CSS 动画、MathJax、任意卡片 JavaScript。
